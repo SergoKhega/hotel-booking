@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - RemoveRequestHeader=Cookie
+        - - AddRequestHeader=Authorization, ${header.Authorization}
+      routes:
+        # Booking Service
+        - id: booking-service
+          uri: lb://booking-service
+          predicates:
+            - Path=/api/booking/**,/api/bookings/**,/api/user/**
+        # Hotel Service (только публичные/админские, без внутренних confirm-availability/release)
+        - id: hotel-service
+          uri: lb://hotel-service
+          predicates:
+            - Path=/api/hotels,/api/hotels/**,/api/rooms,/api/rooms/,/api/rooms/recommend
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka, http://localhost:8762/eureka
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
